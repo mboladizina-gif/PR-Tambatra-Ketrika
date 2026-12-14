@@ -30,6 +30,10 @@ jobs:
           sdk.dir=/usr/local/lib/android/sdk
           EOF
 
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          EOF
+
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
               repositories {
