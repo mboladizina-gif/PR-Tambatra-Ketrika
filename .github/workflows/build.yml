@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -20,11 +17,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Android SDK & project files
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
+
+      - name: Prepare project files
         run: |
           mkdir -p app/src/main
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
           cat << 'EOF' > local.properties
           sdk.dir=/usr/local/lib/android/sdk
