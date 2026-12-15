@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p app/src/main
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
           cat << 'EOF' > local.properties
           sdk.dir=/usr/local/lib/android/sdk
@@ -36,18 +36,18 @@ jobs:
 
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
           }
           dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
           }
           rootProject.name = "PRBotTest"
           include(":app")
@@ -55,75 +55,80 @@ jobs:
 
           cat << 'EOF' > build.gradle.kts
           plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+            id("com.android.application") version "8.2.2" apply false
+            id("org.jetbrains.kotlin.android") version "1.9.22" apply false
           }
           EOF
 
           cat << 'EOF' > app/build.gradle.kts
           plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
+            id("com.android.application")
+            id("org.jetbrains.kotlin.android")
           }
 
           android {
-              namespace = "com.example.prbot"
-              compileSdk = 34
+            namespace = "com.example.prbot"
+            compileSdk = 34
 
-              defaultConfig {
-                  applicationId = "com.example.prbot"
-                  minSdk = 26
-                  targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
-              }
+            defaultConfig {
+              applicationId = "com.example.prbot"
+              minSdk = 26
+              targetSdk = 34
+              versionCode = 1
+              versionName = "1.0"
+            }
 
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
+            compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+            }
+
+            kotlinOptions {
+              jvmTarget = "17"
+            }
           }
 
           dependencies {
-              implementation("androidx.core:core-ktx:1.13.1")
-              implementation("androidx.appcompat:appcompat:1.7.0")
+            implementation("androidx.core:core-ktx:1.12.0")
+            implementation("androidx.appcompat:appcompat:1.6.1")
           }
           EOF
 
           cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-              <application
-                  android:label="PR Bot Test"
-                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                          <service
-            android:name=".PrAccessibilityService"
-            android:exported="false"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
-        
-              </application>
+            <uses-permission android:name="android.permission.INTERNET" />
+
+            <application
+              android:label="PR Bot Test"
+              android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+
+              <service
+                android:name=".PrAccessibilityService"
+                android:exported="false"
+                android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                <intent-filter>
+                  <action android:name="android.accessibilityservice.AccessibilityService" />
+                </intent-filter>
+                <meta-data
+                  android:name="android.accessibilityservice"
+                  android:resource="@xml/accessibility_service_config" />
+              </service>
+            </application>
           </manifest>
           EOF
 
-          gradle wrapper --gradle-version 8.7
+      - name: Build Debug APK
+        run: |
+          gradle wrapper --gradle-version 8.2
           ./gradlew assembleDebug
 
       - name: Upload APK artifact
