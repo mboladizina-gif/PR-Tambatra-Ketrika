@@ -1,4 +1,3 @@
-[https://pr.social/tasks](https://pr.social/tasks)
 package com.example.prbot
 
 import android.annotation.SuppressLint
